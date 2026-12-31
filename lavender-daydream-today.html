@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f0fb" />
+  <title>Daily Focus</title>
+  <style>
+    :root {
+      --bg: #f7f3fb;
+      --card: #fff;
+      --lavender: #a88bc9;
+      --deep: #70558e;
+      --soft: #eee6f7;
+      --ink: #342b3d;
+      --muted: #83778d;
+      --line: #e9e0f1;
+      --green: #8da997;
+      --shadow: 0 12px 34px rgba(83, 61, 105, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px 40px;
+      background: radial-gradient(circle at 10% 0%, #eee5f8 0, transparent 34%), var(--bg);
+      color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .page { width: min(100%, 760px); margin: 0 auto; }
+    header { padding: 10px 4px 22px; }
+    .eyebrow { color: var(--deep); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 5px; font-family: Georgia, serif; font-size: clamp(2rem, 7vw, 3rem); font-weight: 500; letter-spacing: -.04em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: .96rem; }
+    .date-line { margin-top: 14px; color: var(--deep); font-size: .85rem; font-weight: 650; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card {
+      min-width: 0; background: rgba(255,255,255,.94); border: 1px solid var(--line);
+      border-radius: 22px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .wide { grid-column: 1 / -1; }
+    .card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    h2 { margin:0; font-size:1.08rem; letter-spacing:-.02em; }
+    .icon { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:var(--soft); font-size:1.15rem; flex:0 0 auto; }
+    .muted { color:var(--muted); font-size:.86rem; }
+    .progress-wrap { margin: 14px 0 16px; }
+    .progress-label { display:flex; justify-content:space-between; color:var(--muted); font-size:.8rem; margin-bottom:8px; }
+    .track { height:9px; background:#eee9f3; border-radius:99px; overflow:hidden; }
+    .fill { height:100%; width:0%; background:linear-gradient(90deg, #b69bd2, #8d72b1); border-radius:99px; transition:width .25s ease; }
+    .task-list { display:grid; gap:9px; }
+    .task {
+      display:flex; align-items:center; gap:10px; padding:11px 12px;
+      background:#faf8fc; border:1px solid #f0eaf5; border-radius:13px;
+    }
+    .task input { width:18px; height:18px; accent-color:var(--deep); flex:0 0 auto; }
+    .task span { min-width:0; flex:1; overflow-wrap:anywhere; font-size:.91rem; }
+    .task.done span { color:#a29aa9; text-decoration:line-through; }
+    .delete { border:0; background:transparent; color:#a69aad; font-size:1.1rem; padding:3px 5px; cursor:pointer; }
+    .add-row { display:flex; gap:8px; margin-top:12px; }
+    input[type="text"], textarea {
+      width:100%; min-width:0; border:1px solid var(--line); border-radius:12px;
+      background:#fff; color:var(--ink); padding:12px 13px; font:inherit; font-size:.9rem; outline:none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color:var(--lavender); box-shadow:0 0 0 3px rgba(168,139,201,.13); }
+    button.primary {
+      border:0; border-radius:12px; padding:0 15px; min-height:44px; background:var(--deep);
+      color:#fff; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; white-space:nowrap;
+    }
+    button:focus-visible { outline:3px solid #c9b5df; outline-offset:2px; }
+    .timer-card { text-align:center; }
+    .timer-display { font-variant-numeric:tabular-nums; font-size:clamp(3.3rem, 13vw, 4.6rem); letter-spacing:-.06em; font-weight:650; color:var(--deep); margin:12px 0 2px; }
+    .timer-mode { color:var(--muted); font-size:.85rem; }
+    .timer-actions { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin-top:18px; }
+    .secondary {
+      border:1px solid var(--line); border-radius:12px; padding:10px 15px; min-height:42px;
+      color:var(--deep); background:#faf8fc; font:inherit; font-weight:650; cursor:pointer;
+    }
+    .primary.large { min-width:116px; }
+    .timer-hint { margin:13px 0 0; color:var(--muted); font-size:.77rem; }
+    .brain { position:relative; overflow:hidden; background:linear-gradient(135deg,#fff 15%,#f8f3fc 100%); }
+    .brain::after { content:""; position:absolute; width:190px; height:190px; right:-80px; top:-100px; border-radius:50%; background:#eee5f7; opacity:.7; pointer-events:none; }
+    .brain .card-top, .brain textarea, .brain .brain-foot { position:relative; z-index:1; }
+    textarea { min-height:145px; resize:vertical; line-height:1.55; background:rgba(255,255,255,.82); }
+    .brain-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; }
+    .saved { color:var(--green); font-size:.78rem; font-weight:650; }
+    footer { text-align:center; color:#9b90a3; font-size:.75rem; padding:22px 8px 0; }
+    @media (max-width: 600px) {
+      body { padding:18px 12px 30px; }
+      .grid { grid-template-columns:1fr; gap:13px; }
+      .wide { grid-column:auto; }
+      .card { padding:17px; border-radius:19px; }
+      header { padding:8px 4px 18px; }
+      .add-row { align-items:stretch; }
+      .add-row input { font-size:16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">A little space to focus</div>
+      <p class="subtitle">One step at a time. Make today count.</p>
+      <div class="date-line" id="todayDate"></div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-top">
+          <div><h2>Today's Priorities</h2><div class="muted">Small steps still move you forward.</div></div>
+          <div class="icon" aria-hidden="true">✦</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Daily progress</span><strong id="progressText">0%</strong></div>
+          <div class="track" role="progressbar" aria-label="Daily priorities completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><div class="fill" id="progressFill"></div></div>
+        </div>
+        <div class="task-list" id="taskList"></div>
+        <form class="add-row" id="taskForm">
+          <input id="taskInput" type="text" maxlength="100" placeholder="Add a priority..." aria-label="New priority" />
+          <button class="primary" type="submit">Add</button>
+        </form>
+      </article>
+
+      <article class="card timer-card">
+        <div class="card-top">
+          <div style="text-align:left"><h2>Focus Timer</h2><div class="muted">Give one thing your attention.</div></div>
+          <div class="icon" aria-hidden="true">☾</div>
+        </div>
+        <div class="timer-display" id="timerDisplay" role="timer" aria-live="off">25:00</div>
+        <div class="timer-mode" id="timerMode">Focus session · 25 minutes</div>
+        <div class="timer-actions">
+          <button class="primary large" id="startPause" type="button">Start</button>
+          <button class="secondary" id="resetTimer" type="button">Reset</button>
+          <button class="secondary" id="breakTimer" type="button">5-min break</button>
+        </div>
+        <p class="timer-hint">Try 25 minutes of focus, then take a short break.</p>
+      </article>
+
+      <article class="card brain wide">
+        <div class="card-top">
+          <div><h2>Brain Dump Cloud</h2><div class="muted">Let your thoughts land here. Sort them out later.</div></div>
+          <div class="icon" aria-hidden="true">☁</div>
+        </div>
+        <textarea id="brainDump" placeholder="Everything on your mind... tasks, ideas, reminders, random thoughts."></textarea>
+        <div class="brain-foot">
+          <span class="muted">Your thoughts save automatically on this device.</span>
+          <span class="saved" id="saveStatus">Ready</span>
+        </div>
+      </article>
+    </section>
+    <footer>Made for slower breaths, clearer thoughts, and focused days ♡</footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const today = new Date();
+    $('todayDate').textContent = today.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+    const dateKey = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+    const taskKey = 'lavender-priorities-' + dateKey;
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem(taskKey) || '[]'); } catch (_) { tasks = []; }
+    if (!Array.isArray(tasks)) tasks = [];
+
+    function saveTasks() { localStorage.setItem(taskKey, JSON.stringify(tasks)); }
+    function updateProgress() {
+      const completed = tasks.filter(t => t.done).length;
+      const percent = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+      $('progressText').textContent = percent + '%';
+      $('progressFill').style.width = percent + '%';
+      $('progressBar').setAttribute('aria-valuenow', percent);
+    }
+    function renderTasks() {
+      const list = $('taskList');
+      list.replaceChildren();
+      tasks.forEach((task, index) => {
+        const row = document.createElement('div');
+        row.className = 'task' + (task.done ? ' done' : '');
+        const check = document.createElement('input');
+        check.type = 'checkbox'; check.checked = !!task.done;
+        check.setAttribute('aria-label', 'Mark ' + task.text + ' complete');
+        check.addEventListener('change', () => { tasks[index].done = check.checked; saveTasks(); renderTasks(); });
+        const label = document.createElement('span'); label.textContent = task.text;
+        const remove = document.createElement('button'); remove.className = 'delete'; remove.type = 'button';
+        remove.textContent = '×'; remove.setAttribute('aria-label', 'Delete ' + task.text);
+        remove.addEventListener('click', () => { tasks.splice(index,1); saveTasks(); renderTasks(); });
+        row.append(check, label, remove); list.append(row);
+      });
+      updateProgress();
+    }
+    $('taskForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = $('taskInput').value.trim();
+      if (!value) return;
+      tasks.push({ text:value, done:false }); saveTasks(); renderTasks();
+      $('taskInput').value = ''; $('taskInput').focus();
+    });
+    renderTasks();
+
+    let remaining = 25 * 60, interval = null, mode = 'focus';
+    function displayTimer() {
+      const mins = Math.floor(remaining / 60), secs = remaining % 60;
+      $('timerDisplay').textContent = String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+      $('timerMode').textContent = mode === 'focus' ? 'Focus session · 25 minutes' : 'Break time · 5 minutes';
+    }
+    function stopTimer() { if (interval) clearInterval(interval); interval = null; $('startPause').textContent = 'Start'; }
+    function startTimer() {
+      if (interval) { stopTimer(); return; }
+      $('startPause').textContent = 'Pause';
+      interval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          remaining = 0; stopTimer(); displayTimer();
+          $('timerMode').textContent = mode === 'focus' ? 'Focus session complete — nice work!' : 'Break complete — ready when you are.';
+          try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Lavender Daydream', { body: mode === 'focus' ? 'Your focus session is complete.' : 'Your break is complete.' }); } catch (_) {}
+          return;
+        }
+        displayTimer();
+      }, 1000);
+    }
+    $('startPause').addEventListener('click', startTimer);
+    $('resetTimer').addEventListener('click', () => { stopTimer(); remaining = mode === 'focus' ? 25*60 : 5*60; displayTimer(); });
+    $('breakTimer').addEventListener('click', () => { stopTimer(); mode = 'break'; remaining = 5*60; displayTimer(); });
+    displayTimer();
+
+    const dumpKey = 'lavender-brain-dump';
+    $('brainDump').value = localStorage.getItem(dumpKey) || '';
+    let saveDelay;
+    $('brainDump').addEventListener('input', () => {
+      $('saveStatus').textContent = 'Saving…';
+      clearTimeout(saveDelay);
+      saveDelay = setTimeout(() => {
+        localStorage.setItem(dumpKey, $('brainDump').value);
+        $('saveStatus').textContent = 'Saved ✓';
+      }, 250);
+    });
+    $('saveStatus').textContent = 'Saved on this device ✓';
+  </script>
+</body>
+</html>
